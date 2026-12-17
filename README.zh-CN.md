@@ -93,7 +93,7 @@ uv run tts-mcp
 - `rate`：语速调节，例如 `"+10%"`、`"-15%"`（默认 `"+0%"`）。
 - `pitch`：音调调节，例如 `"+5Hz"`、`"-5Hz"`（默认 `"+0Hz"`）。
 - `volume`：音量调节，例如 `"+10%"`、`"-10%"`（默认 `"+0%"`）。
-- `generate_subtitles`：是否同步生成 `.srt` 字幕文件（默认 `false`，仅 `edge` 引擎支持）。
+- `generate_subtitles`：是否同步生成 `.srt` 字幕文件（默认读取 `TTS_GENERATE_SUBTITLES`，`edge` 引擎缺省为 `true`；不支持字幕的引擎在未显式传 `true` 时自动跳过）。
 - `subtitle_path`：自定义 `.srt` 输出路径（默认与音频同目录同名）。
 - `instruction`：可选，自然语言风格/方言指令（由 `qwen` 引擎支持，例如 `"用温柔治愈的语气朗读"`、`"请讲上海话"`）。
 - `provider`：TTS 引擎名称，可选 `"edge"`、`"azure"`、`"qwen"` 或 `"auto"`。默认取 `TTS_PROVIDER`。
@@ -128,6 +128,7 @@ uv run tts-mcp
 | `TTS_PROVIDER` | `edge` | 默认 TTS 引擎（`edge`、`azure`、`qwen` 或 `auto`） |
 | `TTS_DEFAULT_VOICE` | *(各引擎默认)* | 全局覆盖默认音色短名称 |
 | `TTS_OUTPUT_DIR` | `<tempdir>/tts-mcp` | 未指定 `output_path` 或传入相对路径时的默认输出目录 |
+| `TTS_GENERATE_SUBTITLES` | `true` | `generate_subtitles` 的默认值（设为 `false`/`0`/`no` 可默认关闭 `.srt` 字幕，仅 `edge` 生效） |
 | `AZURE_SPEECH_KEY` | *(未设置)* | Azure AI Speech 订阅密钥（使用 `azure` 时必填） |
 | `AZURE_SPEECH_REGION` | *(未设置)* | Azure 区域，如 `eastasia`、`eastus` |
 | `AZURE_SPEECH_ENDPOINT` | *(未设置)* | 可选，自定义 Azure Speech 端点 URL |

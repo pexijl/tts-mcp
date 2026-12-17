@@ -92,9 +92,14 @@ async def text_to_speech(
         Field(description="Volume adjustment, e.g. '+10%', '-10%', '+0%'."),
     ] = "+0%",
     generate_subtitles: Annotated[
-        bool,
-        Field(description="Whether to also generate a synchronized .srt subtitle file."),
-    ] = False,
+        bool | None,
+        Field(
+            description=(
+                "Whether to also generate a synchronized .srt subtitle file. "
+                "Defaults to TTS_GENERATE_SUBTITLES (true for 'edge'; ignored by providers without SRT support unless explicitly set true)."
+            )
+        ),
+    ] = None,
     subtitle_path: Annotated[
         str | None,
         Field(description="Custom .srt output path (defaults to same stem as output_path)."),
@@ -136,7 +141,7 @@ async def text_to_speech(
         rate: Speech rate adjustment, e.g. '+10%', '-15%', '+0%'.
         pitch: Pitch adjustment, e.g. '+5Hz', '-5Hz', '+0Hz'.
         volume: Volume adjustment, e.g. '+10%', '-10%', '+0%'.
-        generate_subtitles: Whether to also generate an .srt subtitle file.
+        generate_subtitles: Whether to also generate an .srt subtitle file. Defaults to TTS_GENERATE_SUBTITLES (true for 'edge').
         subtitle_path: Custom path for the .srt file (defaults to same stem as output_path).
         strip_markdown: When reading a .md/.markdown input_file, strip Markdown syntax before synthesis.
         provider: TTS engine name. Defaults to TTS_PROVIDER ('edge').
@@ -171,6 +176,10 @@ async def text_to_speech(
     )
 
     resolved_voice = (voice or config.default_voice or tts_provider.default_voice).strip()
+    if generate_subtitles is not None:
+        effective_subtitles = generate_subtitles
+    else:
+        effective_subtitles = config.generate_subtitles and tts_provider.name == "edge"
     request = SynthesisRequest(
         text=content,
         output_path=resolved_audio_path,
@@ -178,7 +187,7 @@ async def text_to_speech(
         rate=rate,
         pitch=pitch,
         volume=volume,
-        generate_subtitles=generate_subtitles,
+        generate_subtitles=effective_subtitles,
         subtitle_path=resolved_subtitle_path,
         instruction=instruction,
     )

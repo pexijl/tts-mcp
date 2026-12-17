@@ -139,3 +139,37 @@ async def test_relative_output_path_resolves_inside_output_dir(
         await server.text_to_speech(text="你好", output_path="../escape.mp3")
 
 
+@pytest.mark.asyncio
+async def test_generate_subtitles_env_default_and_override(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    dummy = _DummyProvider()
+    monkeypatch.setenv("TTS_OUTPUT_DIR", str(tmp_path / "out"))
+    monkeypatch.delenv("TTS_GENERATE_SUBTITLES", raising=False)
+    monkeypatch.setattr(server, "get_provider", lambda name="edge": dummy)
+
+    # Default is True for edge
+    await server.text_to_speech(text="你好")
+    assert dummy.last_request is not None
+    assert dummy.last_request.generate_subtitles is True
+
+    # Explicit False overrides default
+    await server.text_to_speech(text="你好", generate_subtitles=False)
+    assert dummy.last_request.generate_subtitles is False
+
+    # Env var false disables by default; explicit True overrides it
+    monkeypatch.setenv("TTS_GENERATE_SUBTITLES", "false")
+    await server.text_to_speech(text="你好")
+    assert dummy.last_request.generate_subtitles is False
+
+    await server.text_to_speech(text="你好", generate_subtitles=True)
+    assert dummy.last_request.generate_subtitles is True
+
+    # Non-edge provider does not auto-enable subtitles when omitted
+    dummy.name = "azure"
+    monkeypatch.delenv("TTS_GENERATE_SUBTITLES", raising=False)
+    await server.text_to_speech(text="你好", provider="azure")
+    assert dummy.last_request.generate_subtitles is False
+
+
+

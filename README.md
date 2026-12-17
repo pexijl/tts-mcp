@@ -93,7 +93,7 @@ Convert text or a local text/Markdown file into a local MP3 audio file (and opti
 - `rate`: Speech rate adjustment, e.g. `"+10%"`, `"-15%"` (default: `"+0%"`).
 - `pitch`: Pitch adjustment, e.g. `"+5Hz"`, `"-5Hz"` (default: `"+0Hz"`).
 - `volume`: Volume adjustment, e.g. `"+10%"`, `"-10%"` (default: `"+0%"`).
-- `generate_subtitles`: Set `true` to also generate an `.srt` file (default: `false`, supported by `edge`).
+- `generate_subtitles`: Whether to also generate an `.srt` file (defaults to `TTS_GENERATE_SUBTITLES`, which is `true` for `edge`; ignored by providers without SRT support unless explicitly set `true`).
 - `subtitle_path`: Optional custom `.srt` path.
 - `instruction`: Optional natural-language style/dialect instruction supported by `qwen` (e.g. `"用温柔治愈的语气朗读"`).
 - `provider`: Engine name: `"edge"`, `"azure"`, `"qwen"`, or `"auto"`. Defaults to `TTS_PROVIDER`.
@@ -128,6 +128,7 @@ List available voices with optional filtering:
 | `TTS_PROVIDER` | `edge` | Default TTS provider (`edge`, `azure`, `qwen`, or `auto`) |
 | `TTS_DEFAULT_VOICE` | *(provider default)* | Override default voice across providers |
 | `TTS_OUTPUT_DIR` | `<tempdir>/tts-mcp` | Default directory for generated files and relative paths |
+| `TTS_GENERATE_SUBTITLES` | `true` | Default for `generate_subtitles` (`false`/`0`/`no` to disable `.srt` by default; `edge` only) |
 | `AZURE_SPEECH_KEY` | *(unset)* | Azure AI Speech subscription key (required for `azure`) |
 | `AZURE_SPEECH_REGION` | *(unset)* | Azure region, e.g. `eastasia`, `eastus` |
 | `AZURE_SPEECH_ENDPOINT` | *(unset)* | Optional custom Azure Speech endpoint URL |
