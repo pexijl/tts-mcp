@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from tts_mcp.text_utils import split_text_into_chunks, validate_prosody
+from tts_mcp.text_utils import (
+    split_text_into_chunks,
+    strip_markdown_for_speech,
+    validate_prosody,
+)
 
 
 def test_validate_prosody_accepts_valid_values() -> None:
@@ -46,3 +50,27 @@ def test_split_text_handles_overlong_unbroken_sentence() -> None:
     text = "甲" * 25
     chunks = split_text_into_chunks(text, max_chars=10)
     assert chunks == ["甲" * 10, "甲" * 10, "甲" * 5]
+
+
+def test_strip_markdown_for_speech() -> None:
+    md = """---
+title: Demo
+---
+# 标题
+
+这是一段**加粗**文本，带一个[链接](https://example.com)和 `code`。
+
+```python
+print("ignore me")
+```
+
+- 列表项一
+"""
+    cleaned = strip_markdown_for_speech(md)
+    assert "title: Demo" not in cleaned
+    assert "print(" not in cleaned
+    assert "https://example.com" not in cleaned
+    assert "标题" in cleaned
+    assert "这是一段加粗文本，带一个链接和 code。" in cleaned
+    assert "列表项一" in cleaned
+

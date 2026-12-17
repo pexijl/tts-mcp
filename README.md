@@ -7,26 +7,22 @@ Uses Microsoft Edge online voices (`edge-tts`) as the zero-cost, no-API-key defa
 ## Features
 
 - **Zero-cost default engine**: Powered by `edge-tts`, no API key required.
-- **Local-first**: Runs locally over `stdio` and writes audio directly to local files.
+- **Local-first & token-efficient**: Runs locally over `stdio`, writes audio directly to local files, and supports reading local `.txt` / `.md` files via `input_file` so AI agents don't burn output tokens passing long articles.
+- **Long-text chunking**: Automatically splits long text along sentence boundaries with per-chunk retry and continuous `.srt` subtitle timelines.
 - **Optional `.srt` subtitles**: Generates synchronized `.srt` subtitle files alongside audio on demand.
 - **Voice discovery**: Filter available voices by locale, gender, or keyword with in-memory caching.
 - **Extensible provider architecture**: `TTSProvider` protocol ready for Azure Speech TTS and other backends.
 
-## Installation & Usage
+## Installation & MCP Client Configuration
 
-```bash
-uv sync
-uv run tts-mcp
-```
-
-### MCP Client Configuration (Claude Desktop / Cursor / etc.)
+### Run from GitHub (via `uvx`, no clone required)
 
 ```json
 {
   "mcpServers": {
     "tts-mcp": {
-      "command": "uv",
-      "args": ["--directory", "/path/to/tts-mcp", "run", "tts-mcp"],
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/<your-username>/tts-mcp", "tts-mcp"],
       "env": {
         "TTS_DEFAULT_VOICE": "zh-CN-XiaoxiaoNeural",
         "TTS_OUTPUT_DIR": "/path/to/tts-output"
@@ -36,13 +32,46 @@ uv run tts-mcp
 }
 ```
 
+### Run from PyPI (once published)
+
+```json
+{
+  "mcpServers": {
+    "tts-mcp": {
+      "command": "uvx",
+      "args": ["tts-mcp"]
+    }
+  }
+}
+```
+
+### Local Development
+
+```bash
+uv sync
+uv run tts-mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "tts-mcp": {
+      "command": "uv",
+      "args": ["--directory", "/path/to/tts-mcp", "run", "tts-mcp"]
+    }
+  }
+}
+```
+
 ## Tools
 
 ### `text_to_speech`
 
-Convert text into a local MP3 audio file (and optional `.srt` subtitle file).
+Convert text or a local text/Markdown file into a local MP3 audio file (and optional `.srt` subtitle file). Provide **exactly one** of `text` or `input_file`.
 
-- `text` *(required)*: Text to synthesize.
+- `text`: Text to synthesize (mutually exclusive with `input_file`).
+- `input_file`: Path to a local UTF-8 `.txt` or `.md` file (recommended for long documents to save tokens).
+- `strip_markdown`: Strip Markdown syntax (frontmatter, code blocks, links, headings, etc.) when reading `.md`/`.markdown` files (default: `true`).
 - `voice`: Voice short name (default: `TTS_DEFAULT_VOICE` or `zh-CN-XiaoxiaoNeural`).
 - `output_path`: Target `.mp3` path (auto-generated inside `TTS_OUTPUT_DIR` if omitted).
 - `rate`: Speech rate adjustment, e.g. `"+10%"`, `"-15%"` (default: `"+0%"`).
@@ -56,11 +85,12 @@ Returns local file path and metadata:
 
 ```json
 {
-  "audio_path": "/path/to/tts-output/tts_20261217_163500_a1b2c3.mp3",
+  "audio_path": "/path/to/tts-output/article_20261217_163500_a1b2c3.mp3",
   "provider": "edge",
   "voice": "zh-CN-XiaoxiaoNeural",
-  "bytes_written": 24576,
-  "subtitle_path": "/path/to/tts-output/tts_20261217_163500_a1b2c3.srt"
+  "bytes_written": 43488,
+  "subtitle_path": "/path/to/tts-output/article_20261217_163500_a1b2c3.srt",
+  "chunks_count": 1
 }
 ```
 
@@ -85,6 +115,8 @@ List available voices with optional filtering:
 ## Roadmap
 
 - [x] `edge-tts` default provider (audio + optional `.srt` subtitles)
+- [x] Long-text chunking with continuous `.srt` timelines & prosody validation
+- [x] Direct local `.txt` / `.md` file input (`input_file`) with Markdown cleanup
 - [ ] Azure Speech TTS provider (`AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION`)
 
 ## License

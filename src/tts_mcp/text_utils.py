@@ -9,7 +9,33 @@ _PITCH_RE = re.compile(r"^[+-]\d+Hz$")
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[。！？；.!?;])\s*|\n+")
 _CLAUSE_SPLIT_RE = re.compile(r"(?<=[，、,:：])\s*")
 
+_FRONTMATTER_RE = re.compile(r"\A---\s*\r?\n.*?\r?\n---\s*(?:\r?\n|\Z)", re.DOTALL)
+_FENCED_CODE_RE = re.compile(r"```.*?```", re.DOTALL)
+_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\([^)]+\)")
+_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+_INLINE_CODE_RE = re.compile(r"`([^`]+)`")
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_HEADING_OR_QUOTE_RE = re.compile(r"^[ \t]*(?:#{1,6}|>+)\s*", re.MULTILINE)
+_LIST_MARKER_RE = re.compile(r"^[ \t]*(?:[-*+]|\d+\.)\s+", re.MULTILINE)
+_EMPHASIS_RE = re.compile(r"(\*\*|__|\*|_|~~)")
+_MULTI_NEWLINE_RE = re.compile(r"\n{3,}")
+
 DEFAULT_MAX_CHUNK_CHARS = 1500
+
+
+def strip_markdown_for_speech(text: str) -> str:
+    """Clean common Markdown syntax so text sounds natural when synthesized."""
+    cleaned = _FRONTMATTER_RE.sub("", text)
+    cleaned = _FENCED_CODE_RE.sub("", cleaned)
+    cleaned = _IMAGE_RE.sub(r"\1", cleaned)
+    cleaned = _LINK_RE.sub(r"\1", cleaned)
+    cleaned = _INLINE_CODE_RE.sub(r"\1", cleaned)
+    cleaned = _HTML_TAG_RE.sub("", cleaned)
+    cleaned = _HEADING_OR_QUOTE_RE.sub("", cleaned)
+    cleaned = _LIST_MARKER_RE.sub("", cleaned)
+    cleaned = _EMPHASIS_RE.sub("", cleaned)
+    cleaned = _MULTI_NEWLINE_RE.sub("\n\n", cleaned)
+    return cleaned.strip()
 
 
 def validate_prosody(*, rate: str, pitch: str, volume: str) -> None:

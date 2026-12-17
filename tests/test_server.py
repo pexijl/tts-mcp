@@ -84,3 +84,37 @@ async def test_list_voices_respects_limit(monkeypatch: pytest.MonkeyPatch) -> No
     assert result["total"] == 2
     assert result["returned"] == 1
     assert len(result["voices"]) == 1
+
+
+@pytest.mark.asyncio
+async def test_text_to_speech_from_markdown_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    dummy = _DummyProvider()
+    monkeypatch.setenv("TTS_OUTPUT_DIR", str(tmp_path / "out"))
+    monkeypatch.setattr(server, "get_provider", lambda name="edge": dummy)
+
+    article = tmp_path / "article.md"
+    article.write_text("# 标题\n\n这是**正文**内容。", encoding="utf-8")
+
+    result = await server.text_to_speech(input_file=str(article))
+
+    assert dummy.last_request is not None
+    assert dummy.last_request.text == "标题\n\n这是正文内容。"
+    assert Path(result["audio_path"]).name.startswith("article_")
+
+
+@pytest.mark.asyncio
+async def test_text_to_speech_requires_exactly_one_input() -> None:
+    with pytest.raises(ValueError, match="exactly one"):
+        await server.text_to_speech()
+
+    with pytest.raises(ValueError, match="exactly one"):
+        await server.text_to_speech(text="hi", input_file="a.txt")
+
+
+@pytest.mark.asyncio
+async def test_text_to_speech_missing_input_file(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="input_file not found"):
+        await server.text_to_speech(input_file=str(tmp_path / "nope.md"))
+
