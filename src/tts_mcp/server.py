@@ -86,7 +86,13 @@ async def text_to_speech(
     ] = True,
     provider: Annotated[
         str | None,
-        Field(description="TTS engine name. Defaults to TTS_PROVIDER ('edge')."),
+        Field(
+            description=(
+                "TTS engine name: 'edge' (free default), 'azure' (Azure Speech REST API), "
+                "or 'auto' (uses azure when AZURE_SPEECH_KEY is set, else edge). "
+                "Defaults to TTS_PROVIDER."
+            )
+        ),
     ] = None,
 ) -> dict[str, Any]:
     """Convert text or a local text/Markdown file to a speech audio file (MP3) with optional SRT subtitles.

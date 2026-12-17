@@ -16,6 +16,10 @@ dependencies = [
     "edge-tts>=7.0.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/pexijl/tts-mcp"
+Repository = "https://github.com/pexijl/tts-mcp"
+
 [project.scripts]
 tts-mcp = "tts_mcp.server:main"
 
