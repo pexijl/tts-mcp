@@ -44,6 +44,7 @@ class AzureTTSProvider:
     """Azure AI Speech TTS provider backed by the official REST API (zero extra dependencies)."""
 
     name: str = "azure"
+    default_voice: str = "zh-CN-XiaoxiaoNeural"
 
     def __init__(
         self,

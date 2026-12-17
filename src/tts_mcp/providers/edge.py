@@ -20,6 +20,7 @@ class EdgeTTSProvider:
     """Zero-cost, no-API-key TTS provider backed by Microsoft Edge online voices."""
 
     name: str = "edge"
+    default_voice: str = "zh-CN-XiaoxiaoNeural"
 
     def __init__(
         self,

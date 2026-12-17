@@ -12,6 +12,7 @@ from tts_mcp.providers.base import SynthesisRequest, SynthesisResult, VoiceInfo
 
 class _DummyProvider:
     name = "edge"
+    default_voice = "zh-CN-XiaoxiaoNeural"
 
     def __init__(self) -> None:
         self.last_request: SynthesisRequest | None = None
@@ -117,4 +118,24 @@ async def test_text_to_speech_requires_exactly_one_input() -> None:
 async def test_text_to_speech_missing_input_file(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="input_file not found"):
         await server.text_to_speech(input_file=str(tmp_path / "nope.md"))
+
+
+@pytest.mark.asyncio
+async def test_relative_output_path_resolves_inside_output_dir(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    dummy = _DummyProvider()
+    out_dir = tmp_path / "tts_out"
+    monkeypatch.setenv("TTS_OUTPUT_DIR", str(out_dir))
+    monkeypatch.setattr(server, "get_provider", lambda name="edge": dummy)
+
+    result = await server.text_to_speech(
+        text="你好",
+        output_path="./greeting.mp3",
+    )
+    assert Path(result["audio_path"]) == (out_dir / "greeting.mp3").resolve()
+
+    with pytest.raises(ValueError, match="escapes TTS_OUTPUT_DIR"):
+        await server.text_to_speech(text="你好", output_path="../escape.mp3")
+
 

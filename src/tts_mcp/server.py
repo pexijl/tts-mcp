@@ -19,6 +19,20 @@ mcp = MCPServer("tts-mcp")
 _MARKDOWN_SUFFIXES = {".md", ".markdown"}
 
 
+def _resolve_relative_to_output_dir(raw_path: str, config: TTSConfig) -> Path:
+    candidate = Path(raw_path).expanduser()
+    if candidate.is_absolute():
+        return candidate.resolve()
+    base_dir = config.output_dir.resolve()
+    resolved = (base_dir / candidate).resolve()
+    if not resolved.is_relative_to(base_dir):
+        raise ValueError(
+            f"Relative path '{raw_path}' escapes TTS_OUTPUT_DIR ({base_dir}). "
+            "Pass an absolute path to write outside TTS_OUTPUT_DIR."
+        )
+    return resolved
+
+
 def _resolve_output_path(
     output_path: str | None,
     config: TTSConfig,
@@ -26,7 +40,7 @@ def _resolve_output_path(
     stem_prefix: str = "tts",
 ) -> Path:
     if output_path and output_path.strip():
-        return Path(output_path).expanduser().resolve()
+        return _resolve_relative_to_output_dir(output_path.strip(), config)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = f"{stem_prefix}_{timestamp}_{uuid4().hex[:6]}.mp3"
     return (config.output_dir / filename).resolve()
@@ -58,7 +72,12 @@ async def text_to_speech(
     ] = None,
     output_path: Annotated[
         str | None,
-        Field(description="Target .mp3 file path. Auto-generated in TTS_OUTPUT_DIR if omitted."),
+        Field(
+            description=(
+                "Target .mp3 file path. Pass an absolute path to save to a specific workspace "
+                "directory; relative paths are resolved inside TTS_OUTPUT_DIR. Auto-generated if omitted."
+            )
+        ),
     ] = None,
     rate: Annotated[
         str,
@@ -84,12 +103,21 @@ async def text_to_speech(
         bool,
         Field(description="Strip Markdown syntax when reading .md/.markdown input_file."),
     ] = True,
+    instruction: Annotated[
+        str | None,
+        Field(
+            description=(
+                "Optional natural-language style/dialect instruction supported by Qwen TTS "
+                "(e.g. '用温柔治愈的语气朗读' or '请讲上海话'). Ignored by other providers."
+            )
+        ),
+    ] = None,
     provider: Annotated[
         str | None,
         Field(
             description=(
                 "TTS engine name: 'edge' (free default), 'azure' (Azure Speech REST API), "
-                "or 'auto' (uses azure when AZURE_SPEECH_KEY is set, else edge). "
+                "'qwen' (DashScope qwen-audio-3.1-tts-flash/next), or 'auto'. "
                 "Defaults to TTS_PROVIDER."
             )
         ),
@@ -137,20 +165,22 @@ async def text_to_speech(
 
     resolved_audio_path = _resolve_output_path(output_path, config, stem_prefix=stem_prefix)
     resolved_subtitle_path = (
-        Path(subtitle_path).expanduser().resolve()
+        _resolve_relative_to_output_dir(subtitle_path.strip(), config)
         if subtitle_path and subtitle_path.strip()
         else None
     )
 
+    resolved_voice = (voice or config.default_voice or tts_provider.default_voice).strip()
     request = SynthesisRequest(
         text=content,
         output_path=resolved_audio_path,
-        voice=(voice or config.default_voice).strip(),
+        voice=resolved_voice,
         rate=rate,
         pitch=pitch,
         volume=volume,
         generate_subtitles=generate_subtitles,
         subtitle_path=resolved_subtitle_path,
+        instruction=instruction,
     )
     result = await tts_provider.synthesize(request)
     return result.to_dict()

@@ -35,6 +35,7 @@ class SynthesisRequest:
     volume: str = "+0%"
     generate_subtitles: bool = False
     subtitle_path: Path | None = None
+    instruction: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +61,7 @@ class SynthesisResult:
 @runtime_checkable
 class TTSProvider(Protocol):
     name: str
+    default_voice: str
 
     async def synthesize(self, request: SynthesisRequest) -> SynthesisResult:
         """Synthesize speech to an audio file (and optional subtitle file)."""

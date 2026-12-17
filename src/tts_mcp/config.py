@@ -18,13 +18,14 @@ def default_output_dir() -> Path:
 @dataclass(frozen=True, slots=True)
 class TTSConfig:
     provider: str = DEFAULT_PROVIDER
-    default_voice: str = DEFAULT_VOICE
+    default_voice: str | None = None
     output_dir: Path = default_output_dir()
 
     @classmethod
     def from_env(cls) -> TTSConfig:
         provider = os.getenv("TTS_PROVIDER", DEFAULT_PROVIDER).strip().lower() or DEFAULT_PROVIDER
-        default_voice = os.getenv("TTS_DEFAULT_VOICE", DEFAULT_VOICE).strip() or DEFAULT_VOICE
+        raw_voice = os.getenv("TTS_DEFAULT_VOICE", "").strip()
+        default_voice = raw_voice or None
         raw_dir = os.getenv("TTS_OUTPUT_DIR", "").strip()
         output_dir = Path(raw_dir).expanduser().resolve() if raw_dir else default_output_dir()
         return cls(

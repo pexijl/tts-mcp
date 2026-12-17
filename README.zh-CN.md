@@ -81,7 +81,8 @@ uv run tts-mcp
 - `volume`：音量调节，例如 `"+10%"`、`"-10%"`（默认 `"+0%"`）。
 - `generate_subtitles`：是否同步生成 `.srt` 字幕文件（默认 `false`，仅 `edge` 引擎支持）。
 - `subtitle_path`：自定义 `.srt` 输出路径（默认与音频同目录同名）。
-- `provider`：TTS 引擎名称，可选 `"edge"`（免费默认）、`"azure"`（Azure Speech REST API）或 `"auto"`（有 Azure 凭证用 `azure`，否则回退 `edge`）。默认取 `TTS_PROVIDER`。
+- `instruction`：可选，自然语言风格/方言指令（由 `qwen` 引擎支持，例如 `"用温柔治愈的语气朗读"`、`"请讲上海话"`）。
+- `provider`：TTS 引擎名称，可选 `"edge"`（免费默认）、`"azure"`（Azure Speech REST API）、`"qwen"`（阿里云百炼 `qwen-audio-3.1-tts-flash`/`next`）或 `"auto"`。默认取 `TTS_PROVIDER`。
 
 返回本地文件路径与元数据：
 
@@ -117,6 +118,10 @@ uv run tts-mcp
 | `AZURE_SPEECH_REGION` | *(未设置)* | Azure 区域，如 `eastasia`、`eastus`（未设自定义端点时必填） |
 | `AZURE_SPEECH_ENDPOINT` | *(未设置)* | 可选，自定义 Azure Speech 端点 URL |
 | `AZURE_OUTPUT_FORMAT` | `audio-24khz-96kbitrate-mono-mp3` | 可选，Azure `X-Microsoft-OutputFormat` 输出格式 |
+| `DASHSCOPE_API_KEY` | *(未设置)* | 阿里云百炼 API Key（使用 `qwen` 时必填） |
+| `QWEN_TTS_MODEL` | `qwen-audio-3.1-tts-flash` | Qwen 模型（`qwen-audio-3.1-tts-flash` 或 `qwen-audio-3.1-tts-next`） |
+| `QWEN_TTS_BASE_URL` | `https://dashscope.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer` | 可选，海外新加坡或自定义端点 |
+| `QWEN_TTS_DEFAULT_VOICE` | `longanqian_v3.1` | 使用 `qwen` 时的默认音色 ID |
 
 ## 路线图
 
@@ -124,6 +129,7 @@ uv run tts-mcp
 - [x] 长文本自动分段、连续 `.srt` 时间轴与 prosody 参数校验
 - [x] 直接读取本地 `.txt` / `.md` 文件（`input_file`）与 Markdown 语音清洗
 - [x] Azure Speech TTS 轻量级 REST API 引擎（`AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION`）
+- [x] 阿里云百炼 `qwen-audio-3.1-tts-flash` / `qwen-audio-3.1-tts-next` REST API 引擎（`DASHSCOPE_API_KEY`）
 
 ## 开源协议
 

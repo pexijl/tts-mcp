@@ -81,7 +81,8 @@ Convert text or a local text/Markdown file into a local MP3 audio file (and opti
 - `volume`: Volume adjustment, e.g. `"+10%"`, `"-10%"` (default: `"+0%"`).
 - `generate_subtitles`: Set `true` to also generate an `.srt` file (default: `false`).
 - `subtitle_path`: Optional custom `.srt` path.
-- `provider`: Engine name: `"edge"` (free default), `"azure"` (Azure Speech REST API), or `"auto"` (uses `azure` when `AZURE_SPEECH_KEY` is configured, else `edge`). Defaults to `TTS_PROVIDER`.
+- `instruction`: Optional natural-language style/dialect instruction supported by Qwen TTS (e.g. `"用温柔治愈的语气朗读"`).
+- `provider`: Engine name: `"edge"` (free default), `"azure"` (Azure Speech REST API), `"qwen"` (DashScope `qwen-audio-3.1-tts-flash`/`next`), or `"auto"`. Defaults to `TTS_PROVIDER`.
 
 Returns local file path and metadata:
 
@@ -104,7 +105,8 @@ List available voices with optional filtering:
 - `gender`: `"Female"` or `"Male"`.
 - `query`: Substring match on `short_name` or `friendly_name`.
 - `limit`: Max results returned (default: `50`).
-- `provider`: Engine name: `"edge"` (free default), `"azure"` (Azure Speech REST API), or `"auto"` (uses `azure` when `AZURE_SPEECH_KEY` is configured, else `edge`). Defaults to `TTS_PROVIDER`.
+- `instruction`: Optional natural-language style/dialect instruction supported by Qwen TTS (e.g. `"用温柔治愈的语气朗读"`).
+- `provider`: Engine name: `"edge"` (free default), `"azure"` (Azure Speech REST API), `"qwen"` (DashScope `qwen-audio-3.1-tts-flash`/`next`), or `"auto"`. Defaults to `TTS_PROVIDER`.
 
 ## Environment Variables
 
@@ -117,6 +119,10 @@ List available voices with optional filtering:
 | `AZURE_SPEECH_REGION` | *(unset)* | Azure region, e.g. `eastasia`, `eastus` (required for `azure` unless endpoint is set) |
 | `AZURE_SPEECH_ENDPOINT` | *(unset)* | Optional custom Azure Speech endpoint URL |
 | `AZURE_OUTPUT_FORMAT` | `audio-24khz-96kbitrate-mono-mp3` | Optional Azure `X-Microsoft-OutputFormat` header |
+| `DASHSCOPE_API_KEY` | *(unset)* | Alibaba Cloud DashScope API key (required for `qwen`) |
+| `QWEN_TTS_MODEL` | `qwen-audio-3.1-tts-flash` | Qwen TTS model (`qwen-audio-3.1-tts-flash` or `qwen-audio-3.1-tts-next`) |
+| `QWEN_TTS_BASE_URL` | `https://dashscope.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer` | Optional custom/international DashScope endpoint |
+| `QWEN_TTS_DEFAULT_VOICE` | `longanqian_v3.1` | Default voice ID when using `qwen` |
 
 ## Roadmap
 
@@ -124,6 +130,7 @@ List available voices with optional filtering:
 - [x] Long-text chunking with continuous `.srt` timelines & prosody validation
 - [x] Direct local `.txt` / `.md` file input (`input_file`) with Markdown cleanup
 - [x] Azure Speech TTS provider via lightweight REST API (`AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION`)
+- [x] DashScope `qwen-audio-3.1-tts-flash` / `qwen-audio-3.1-tts-next` provider via REST API (`DASHSCOPE_API_KEY`)
 
 ## License
 

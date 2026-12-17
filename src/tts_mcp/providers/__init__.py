@@ -7,6 +7,7 @@ import os
 from tts_mcp.providers.azure import AzureTTSProvider
 from tts_mcp.providers.base import SynthesisRequest, SynthesisResult, TTSProvider, VoiceInfo
 from tts_mcp.providers.edge import EdgeTTSProvider
+from tts_mcp.providers.qwen import QwenTTSProvider
 
 _PROVIDERS: dict[str, TTSProvider] = {}
 
@@ -20,10 +21,19 @@ def _has_azure_credentials() -> bool:
     return has_key and has_target
 
 
+def _has_qwen_credentials() -> bool:
+    return bool(os.getenv("DASHSCOPE_API_KEY", "").strip())
+
+
 def get_provider(name: str = "edge") -> TTSProvider:
     key = name.strip().lower()
     if key == "auto":
-        key = "azure" if _has_azure_credentials() else "edge"
+        if _has_azure_credentials():
+            key = "azure"
+        elif _has_qwen_credentials():
+            key = "qwen"
+        else:
+            key = "edge"
 
     if key in _PROVIDERS:
         return _PROVIDERS[key]
@@ -34,18 +44,23 @@ def get_provider(name: str = "edge") -> TTSProvider:
         return provider
 
     if key == "azure":
-        # Create fresh instance if env credentials changed, or cache once created
         provider = AzureTTSProvider()
         _PROVIDERS[key] = provider
         return provider
 
-    supported = ", ".join(["edge", "azure", "auto"])
+    if key == "qwen":
+        provider = QwenTTSProvider()
+        _PROVIDERS[key] = provider
+        return provider
+
+    supported = ", ".join(["edge", "azure", "qwen", "auto"])
     raise ValueError(f"Unsupported TTS provider '{name}'. Supported providers: {supported}")
 
 
 __all__ = [
     "AzureTTSProvider",
     "EdgeTTSProvider",
+    "QwenTTSProvider",
     "SynthesisRequest",
     "SynthesisResult",
     "TTSProvider",
