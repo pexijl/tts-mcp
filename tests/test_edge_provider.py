@@ -113,3 +113,67 @@ async def test_edge_list_voices_filtering_and_cache(monkeypatch: pytest.MonkeyPa
     assert [v.short_name for v in by_query] == ["zh-CN-YunxiNeural"]
 
     assert calls == 1
+
+
+@pytest.mark.asyncio
+async def test_edge_synthesize_rejects_invalid_prosody(tmp_path: Path) -> None:
+    provider = EdgeTTSProvider(max_retries=0)
+    with pytest.raises(ValueError, match="Invalid rate"):
+        await provider.synthesize(
+            SynthesisRequest(
+                text="测试语速校验",
+                output_path=tmp_path / "bad.mp3",
+                voice="zh-CN-XiaoxiaoNeural",
+                rate="20%",
+            )
+        )
+
+
+@pytest.mark.asyncio
+async def test_edge_synthesize_multi_chunk_shifts_srt_offsets(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    fed_events: list[dict[str, Any]] = []
+
+    class _ChunkCommunicate:
+        def __init__(self, text: str, **kwargs: Any) -> None:
+            self.text = text
+
+        async def stream(self):
+            yield {"type": "audio", "data": self.text.encode("utf-8")}
+            yield {
+                "type": "SentenceBoundary",
+                "offset": 1_000_000,
+                "duration": 4_000_000,
+                "text": self.text,
+            }
+
+    class _CaptureSubMaker:
+        def feed(self, chunk: dict[str, Any]) -> None:
+            fed_events.append(chunk)
+
+        def get_srt(self) -> str:
+            return "\n".join(f"{e['offset']}:{e['text']}" for e in fed_events)
+
+    monkeypatch.setattr("tts_mcp.providers.edge.edge_tts.Communicate", _ChunkCommunicate)
+    monkeypatch.setattr("tts_mcp.providers.edge.edge_tts.SubMaker", _CaptureSubMaker)
+
+    provider = EdgeTTSProvider(max_retries=0, max_chunk_chars=6)
+    out_mp3 = tmp_path / "long.mp3"
+
+    result = await provider.synthesize(
+        SynthesisRequest(
+            text="第一段话。第二段话。",
+            output_path=out_mp3,
+            voice="zh-CN-XiaoxiaoNeural",
+            generate_subtitles=True,
+        )
+    )
+
+    assert result.chunks_count == 2
+    assert out_mp3.read_bytes() == "第一段话。第二段话。".encode("utf-8")
+    assert len(fed_events) == 2
+    # Chunk 1 ends at 1_000_000 + 4_000_000 = 5_000_000, so chunk 2 starts at 1_000_000 + 5_000_000
+    assert fed_events[0]["offset"] == 1_000_000
+    assert fed_events[1]["offset"] == 6_000_000
+

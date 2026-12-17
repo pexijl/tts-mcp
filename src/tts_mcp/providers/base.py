@@ -44,6 +44,7 @@ class SynthesisResult:
     voice: str
     bytes_written: int
     subtitle_path: Path | None = None
+    chunks_count: int = 1
 
     def to_dict(self) -> dict[str, str | int | None]:
         return {
@@ -52,6 +53,7 @@ class SynthesisResult:
             "voice": self.voice,
             "bytes_written": self.bytes_written,
             "subtitle_path": str(self.subtitle_path) if self.subtitle_path else None,
+            "chunks_count": self.chunks_count,
         }
 
 
