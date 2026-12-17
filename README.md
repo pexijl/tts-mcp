@@ -26,10 +26,10 @@ uv run tts-mcp
   "mcpServers": {
     "tts-mcp": {
       "command": "uv",
-      "args": ["--directory", "g:/Code/MCPs/tts-mcp", "run", "tts-mcp"],
+      "args": ["--directory", "/path/to/tts-mcp", "run", "tts-mcp"],
       "env": {
         "TTS_DEFAULT_VOICE": "zh-CN-XiaoxiaoNeural",
-        "TTS_OUTPUT_DIR": "g:/Code/MCPs/tts-mcp/output"
+        "TTS_OUTPUT_DIR": "/path/to/tts-output"
       }
     }
   }
@@ -56,11 +56,11 @@ Returns local file path and metadata:
 
 ```json
 {
-  "audio_path": "C:/.../tts_20261217_163500_a1b2c3.mp3",
+  "audio_path": "/path/to/tts-output/tts_20261217_163500_a1b2c3.mp3",
   "provider": "edge",
   "voice": "zh-CN-XiaoxiaoNeural",
   "bytes_written": 24576,
-  "subtitle_path": "C:/.../tts_20261217_163500_a1b2c3.srt"
+  "subtitle_path": "/path/to/tts-output/tts_20261217_163500_a1b2c3.srt"
 }
 ```
 
