@@ -3,6 +3,7 @@
 [![CI](https://github.com/pexijl/tts-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/pexijl/tts-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![M8ven Score](https://m8ven.ai/badge/mcp/pexijl-tts-mcp-d7qmdf?v=530db76de2a14102464a8a26db1bd8c1)](https://m8ven.ai/mcp/pexijl-tts-mcp-d7qmdf?s=readme)
 
 [English](README.md) | 简体中文
 
